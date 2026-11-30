@@ -449,6 +449,26 @@ a {
   border-bottom: 1px solid var(--line);
 }
 
+.demo-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 26px;
+  padding: 5px 14px;
+  border-bottom: 1px solid var(--warning-border);
+  background: var(--warning-bg);
+  color: var(--warning-text);
+  font-size: 10px;
+  text-align: center;
+}
+
+.demo-strip a {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: underline;
+}
+
 .announce {
   display: flex;
   align-items: center;

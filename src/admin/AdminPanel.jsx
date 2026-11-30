@@ -19,7 +19,8 @@ import {
 } from 'lucide-react';
 import { useCatalog } from '../hooks/useCatalog.js';
 import { usePurchases } from '../hooks/usePurchases.js';
-import { isSupabaseConfigured, supabase } from '../lib/supabase.js';
+import { demoExitHref } from '../lib/demoMode.js';
+import { hasSupabaseCredentials, isSupabaseConfigured, supabase } from '../lib/supabase.js';
 import { listDemoOrders, resetDemoData, updateDemoOrderStatus } from '../lib/demoStore.js';
 import { buildWhatsAppUrl, formatPrice, shortReference } from '../lib/shop.js';
 import {
@@ -423,6 +424,7 @@ export function AdminPanel({ session, isDemo, onLogout }) {
               Conectá Supabase para operar la tienda real.
             </p>
             <button type="button" className="link-btn" onClick={restoreDemo}>Restaurar demo</button>
+            {hasSupabaseCredentials && <a className="link-btn" href={demoExitHref()}>Salir del demo</a>}
           </div>
         )}
 

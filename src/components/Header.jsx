@@ -1,9 +1,17 @@
 import { ArrowUpRight, Instagram, Search, ShoppingBag } from 'lucide-react';
+import { demoExitHref } from '../lib/demoMode.js';
+import { hasSupabaseCredentials, isDemoMode } from '../lib/supabase.js';
 import { ThemeToggle } from './ThemeToggle.jsx';
 
 export function Header({ count, onCart, onSearch, instagramUrl }) {
   return (
     <header className="site-head">
+      {isDemoMode && (
+        <div className="demo-strip">
+          <span>Modo demostración: datos locales de prueba.</span>
+          {hasSupabaseCredentials && <a href={demoExitHref()}>Salir del demo</a>}
+        </div>
+      )}
       <div className="announce">
         <span>Nueva colección disponible</span>
         <i aria-hidden="true" />

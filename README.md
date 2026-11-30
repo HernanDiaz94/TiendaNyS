@@ -36,6 +36,7 @@ Se activa automáticamente cuando faltan `VITE_SUPABASE_URL` o `VITE_SUPABASE_AN
 - Pedidos y stock también viven en `localStorage`: al confirmar una compra se descuenta stock; al cancelar un pedido desde el panel se devuelve.
 - El panel está en `/admin` y la contraseña por defecto es **`nys-demo`**. Se puede cambiar con `VITE_DEMO_ADMIN_PASSWORD`.
 - Desde el panel demo se puede restaurar el catálogo de ejemplo.
+- En un deployment con Supabase también se puede activar por URL: agregá **`?demo=1`** a cualquier página (por ejemplo `https://tienda-nys.vercel.app/?demo=1`). El flag se guarda en la sesión del navegador, así que sigue activo al navegar; agregá **`?demo=0`** para volver a la tienda real. También hay un enlace «Salir del demo» en la franja superior y en el panel.
 
 > El modo demo **no es seguridad real**: la contraseña viaja en el JavaScript publicado y los datos son locales al navegador. Usalo para demos y pruebas, no para vender en producción.
 

@@ -260,7 +260,7 @@ export function ProductForm({ open, product, purchases = [], onClose, onSave, is
               id="product-audience"
               label="Público"
               error={errors.audience}
-              hint="Sin etiqueta se muestra como unisex y aparece en Hombre y Mujer."
+              hint="Sin etiqueta se muestra como unisex y aparece en Hombre y Mujer. Para Niños, Niñas o Bebés elegí la opción correspondiente."
             >
               <select
                 id="product-audience"

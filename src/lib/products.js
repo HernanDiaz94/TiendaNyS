@@ -15,12 +15,24 @@ export const CATEGORIES = [
   'Ropa interior',
 ];
 
-export const AUDIENCES = ['unisex', 'hombre', 'mujer'];
+export const AUDIENCES = ['unisex', 'hombre', 'mujer', 'nino', 'nina', 'bebe'];
 
 export const AUDIENCE_OPTIONS = [
   { value: 'unisex', label: 'Unisex (sin etiqueta)' },
   { value: 'hombre', label: 'Hombre' },
   { value: 'mujer', label: 'Mujer' },
+  { value: 'nino', label: 'Niños' },
+  { value: 'nina', label: 'Niñas' },
+  { value: 'bebe', label: 'Bebés' },
+];
+
+export const AUDIENCE_FILTERS = [
+  { value: '', label: 'Todos' },
+  { value: 'hombre', label: 'Hombre' },
+  { value: 'mujer', label: 'Mujer' },
+  { value: 'nino', label: 'Niños' },
+  { value: 'nina', label: 'Niñas' },
+  { value: 'bebe', label: 'Bebés' },
 ];
 
 export const SIZE_PRESETS = [
@@ -51,15 +63,29 @@ export function normalizeText(value) {
     .trim();
 }
 
+/** Acepta nombres con o sin acento y en singular o plural. */
+function audienceKey(value) {
+  const key = normalizeText(value);
+  if (key === 'hombre' || key === 'mujer') return key;
+  if (key === 'nino' || key === 'ninos') return 'nino';
+  if (key === 'nina' || key === 'ninas') return 'nina';
+  if (key === 'bebe' || key === 'bebes') return 'bebe';
+  return null;
+}
+
 /** Productos sin etiqueta (null, vacío o valor desconocido) caen en unisex. */
 export function normalizeAudience(value) {
-  const key = normalizeText(value);
-  return key === 'hombre' || key === 'mujer' ? key : 'unisex';
+  return audienceKey(value) || 'unisex';
 }
 
 export function normalizeAudienceFilter(value) {
-  const key = normalizeText(value);
-  return key === 'hombre' || key === 'mujer' ? key : '';
+  return audienceKey(value) || '';
+}
+
+export function audienceLabel(value) {
+  const audience = normalizeAudience(value);
+  if (audience === 'unisex') return 'Unisex';
+  return AUDIENCE_OPTIONS.find((option) => option.value === audience)?.label || 'Unisex';
 }
 
 export function parseSizes(value) {
@@ -207,7 +233,11 @@ export function filterProducts(products, filters = {}) {
     .filter((product) => {
       if (!audience) return true;
       const label = normalizeAudience(product.audience);
-      return label === 'unisex' || label === audience;
+      // Unisex se muestra en Hombre y Mujer, pero nunca en públicos infantiles.
+      if (audience === 'hombre' || audience === 'mujer') {
+        return label === 'unisex' || label === audience;
+      }
+      return label === audience;
     })
     .filter((product) => {
       if (!size) return true;
@@ -218,7 +248,7 @@ export function filterProducts(products, filters = {}) {
     .filter((product) => {
       if (!query) return true;
       return normalizeText(
-        [product.name, product.description, product.category, product.color, normalizeAudience(product.audience)].join(' '),
+        [product.name, product.description, product.category, product.color, audienceLabel(product.audience)].join(' '),
       ).includes(query);
     });
 
@@ -247,7 +277,7 @@ export function validateProduct(values, options = {}) {
   if (!category) errors.category = 'Elegí una categoría.';
   else if (category.length > 40) errors.category = 'La categoría es demasiado larga.';
   if (audience && !AUDIENCES.includes(normalizeText(audience))) {
-    errors.audience = 'Elegí un público válido: unisex, hombre o mujer.';
+    errors.audience = 'Elegí un público válido: unisex, hombre, mujer, niños, niñas o bebés.';
   }
   if (color.length > 40) errors.color = 'El color no puede superar los 40 caracteres.';
 

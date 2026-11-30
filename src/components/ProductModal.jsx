@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { ArrowRight, Check, MapPin, Minus, Plus, RefreshCw, Ruler, ShoppingBag, Truck, X } from 'lucide-react';
 
 import { buildWhatsAppUrl, formatPrice } from '../lib/shop.js';
-import { getSizeStock, normalizeAudience, sortSizes, stockState } from '../lib/products.js';
+import { audienceLabel, getSizeStock, normalizeAudience, sortSizes, stockState } from '../lib/products.js';
 import { resolveSizeGuide } from '../lib/sizeGuides.js';
 import { Modal } from './Modal.jsx';
 import { ProductImage, WhatsAppIcon } from './ui.jsx';
@@ -76,7 +76,7 @@ export function ProductModal({ product, onClose, onAdd, whatsappNumber, instagra
           <div className="pdp-info">
             <p className="eyebrow pdp-overline">
               {product.category}
-              {audience !== 'unisex' ? ` · ${audience === 'hombre' ? 'Hombre' : 'Mujer'}` : ''}
+              {audience !== 'unisex' ? ` · ${audienceLabel(audience)}` : ''}
               {product.color ? ` · ${product.color}` : ''}
             </p>
             <h2 id="pdp-title">{product.name}</h2>

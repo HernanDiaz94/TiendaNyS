@@ -1,14 +1,8 @@
 import { useDeferredValue, useEffect, useMemo, useState } from 'react';
 import { SlidersHorizontal, Search, X } from 'lucide-react';
-import { filterProducts, getCatalogCategories, getCatalogSizes, SORT_OPTIONS } from '../lib/products.js';
+import { AUDIENCE_FILTERS, filterProducts, getCatalogCategories, getCatalogSizes, SORT_OPTIONS } from '../lib/products.js';
 import { ProductCard } from './ProductCard.jsx';
 import { Notice } from './ui.jsx';
-
-const AUDIENCE_FILTERS = [
-  { value: '', label: 'Todos' },
-  { value: 'hombre', label: 'Hombre' },
-  { value: 'mujer', label: 'Mujer' },
-];
 
 function SkeletonCard() {
   return (

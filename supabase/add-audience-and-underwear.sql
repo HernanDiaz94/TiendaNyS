@@ -1,4 +1,4 @@
--- NyS: publico (hombre / mujer / unisex) + categoria Ropa interior.
+-- NyS: publico (unisex / hombre / mujer / nino / nina / bebe) + categoria Ropa interior.
 -- Ejecutar una vez en Supabase SQL Editor. ASCII-only: se puede copiar y pegar.
 -- Idempotente: se puede correr dos veces sin duplicar productos (y corrige acentos).
 
@@ -8,7 +8,7 @@ update public.products set audience = 'unisex' where audience is null or audienc
 alter table public.products drop constraint if exists products_audience_check;
 alter table public.products
   add constraint products_audience_check
-  check (audience in ('unisex', 'hombre', 'mujer'));
+  check (audience in ('unisex', 'hombre', 'mujer', 'nino', 'nina', 'bebe'));
 
 -- 2) Nueva categoria permitida.
 alter table public.products drop constraint if exists products_category_check;

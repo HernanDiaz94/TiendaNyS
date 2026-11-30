@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  audienceLabel,
   filterProducts,
   getCatalogCategories,
   getCatalogSizes,
@@ -61,15 +62,28 @@ const audienceCatalog = [
   { id: 'm', name: 'Pantalon', audience: 'mujer', is_active: true },
   { id: 'u', name: 'Gorra', audience: null, is_active: true },
   { id: 'u2', name: 'Bolso', audience: 'desconocido', is_active: true },
+  { id: 'nino', name: 'Remera Nino', audience: 'nino', is_active: true },
+  { id: 'nina', name: 'Vestido Nina', audience: 'nina', is_active: true },
+  { id: 'bebe', name: 'Body Bebe', audience: 'bebe', is_active: true },
 ];
 
 describe('catalog filtering', () => {
   it('includes unisex products in both Hombre and Mujer', () => {
     expect(filterProducts(audienceCatalog, { audience: 'hombre' }).map((p) => p.id)).toEqual(['h', 'u', 'u2']);
     expect(filterProducts(audienceCatalog, { audience: 'mujer' }).map((p) => p.id)).toEqual(['m', 'u', 'u2']);
-    expect(filterProducts(audienceCatalog, { audience: 'Todos' })).toHaveLength(4);
+    expect(filterProducts(audienceCatalog, { audience: 'Todos' })).toHaveLength(7);
     expect(normalizeAudience('  HOMBRE ')).toBe('hombre');
     expect(normalizeAudience(null)).toBe('unisex');
+  });
+
+  it('keeps unisex out of the infant audiences and accepts accented labels', () => {
+    expect(filterProducts(audienceCatalog, { audience: 'nino' }).map((p) => p.id)).toEqual(['nino']);
+    expect(filterProducts(audienceCatalog, { audience: 'Niñas' }).map((p) => p.id)).toEqual(['nina']);
+    expect(filterProducts(audienceCatalog, { audience: 'bebes' }).map((p) => p.id)).toEqual(['bebe']);
+    expect(normalizeAudience('NIÑOS')).toBe('nino');
+    expect(normalizeAudience('Bebé')).toBe('bebe');
+    expect(audienceLabel('nina')).toBe('Niñas');
+    expect(audienceLabel(null)).toBe('Unisex');
   });
 
   it('filters by category and ignores inactive products', () => {
@@ -139,7 +153,10 @@ describe('product validation', () => {
   it('defaults the audience to unisex and rejects unknown labels', () => {
     expect(normalizeProductDraft(valid).audience).toBe('unisex');
     expect(normalizeProductDraft({ ...valid, audience: 'HOMBRE' }).audience).toBe('hombre');
-    expect(validateProduct({ ...valid, audience: 'nino' })).toHaveProperty('audience');
+    expect(normalizeProductDraft({ ...valid, audience: 'NIÑOS' }).audience).toBe('nino');
+    expect(normalizeProductDraft({ ...valid, audience: 'bebé' }).audience).toBe('bebe');
+    expect(validateProduct({ ...valid, audience: 'nino' })).not.toHaveProperty('audience');
+    expect(validateProduct({ ...valid, audience: 'alien' })).toHaveProperty('audience');
   });
 
   it('rejects unsafe or malformed image URLs', () => {

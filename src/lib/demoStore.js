@@ -7,7 +7,7 @@ import {
   withOpeningLots,
 } from './lots.js';
 
-const VALID_AUDIENCES = new Set(['unisex', 'hombre', 'mujer']);
+const VALID_AUDIENCES = new Set(['unisex', 'hombre', 'mujer', 'nino', 'nina', 'bebe']);
 
 const PRODUCTS_KEY = 'nys-demo-products-v2';
 const ORDERS_KEY = 'nys-demo-orders-v2';

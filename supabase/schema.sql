@@ -24,13 +24,14 @@ create table if not exists public.products (
 alter table public.products add column if not exists purchased_at timestamptz;
 update public.products set purchased_at = created_at where purchased_at is null;
 
--- Publico del articulo. Sin etiqueta queda en unisex (aparece en Hombre y Mujer).
+-- Publico del articulo. Sin etiqueta queda en unisex (aparece en Hombre y Mujer,
+-- nunca en Ninos/Ninas/Bebes, que requieren etiqueta explicita).
 alter table public.products add column if not exists audience text not null default 'unisex';
 update public.products set audience = 'unisex' where audience is null or audience = '';
 alter table public.products drop constraint if exists products_audience_check;
 alter table public.products
   add constraint products_audience_check
-  check (audience in ('unisex', 'hombre', 'mujer'));
+  check (audience in ('unisex', 'hombre', 'mujer', 'nino', 'nina', 'bebe'));
 
 -- Guia de talles: clave generica por categoria + override editable (jsonb).
 alter table public.products add column if not exists size_guide_key text;

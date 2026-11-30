@@ -27,7 +27,7 @@ Modo demo funcional con password `admin` (sin Supabase conectado). También perm
 ## ✅ Funcionalidades Implementadas
 
 ### Storefront (Tienda)
-- [x] Catálogo con fotos con estética andina (Pexels): 15 productos en modo demo (12 en Supabase hasta ejecutar la migración `add-audience-and-underwear.sql`)
+- [x] Catálogo con fotos con estética andina (Pexels): 18 productos en modo demo (12 en Supabase hasta ejecutar la migración `add-audience-and-underwear.sql`)
 - [x] Filtros por categoría, **público (Todos / Hombre / Mujer)**, talle y búsqueda; los artículos sin etiqueta son unisex y aparecen en Hombre y Mujer
 - [x] Carrito de compras (localStorage)
 - [x] Modal de producto con detalles y etiqueta de público cuando no es unisex
@@ -98,7 +98,7 @@ Modo demo funcional con password `admin` (sin Supabase conectado). También perm
 ### Datos
 | Archivo | Descripción |
 |---------|-------------|
-| `src/data/demoProducts.js` | 15 productos (12 originales + 3 de ropa interior) con fotos Pexels y guía por categoría |
+| `src/data/demoProducts.js` | 18 productos (12 originales + 3 de ropa interior + 3 infantiles) con fotos Pexels y guía por categoría |
 | `src/lib/products.js` | Categorías, normalización de público y filtrado (unisex en Hombre y Mujer) |
 | `src/lib/sizeGuides.js` | Guías genéricas (incluye `interior`), normalización y resolución por producto |
 | `src/lib/demoStore.js` | Persistencia demo; migra fotos y agrega los 3 artículos nuevos sin borrar stock |
@@ -268,6 +268,7 @@ La app ya detecta automáticamente Supabase: si `VITE_SUPABASE_URL` y `VITE_SUPA
 
 - **Demo por URL (29/11/2026):** el usuario pidió poder entrar al modo demo desde la URL pública. `src/lib/demoMode.js` lee `?demo=1` (o `?demo=true`), guarda el flag en `sessionStorage` (`nys-demo-mode`) para que persista al navegar, y `?demo=0` lo limpia. `supabase.js` deriva `isSupabaseConfigured` de `hasSupabaseCredentials && !isDemoMode`, así que **ningún hook ni pantalla usa Supabase mientras el flag está activo**. Se agregó una franja «Modo demostración / Salir del demo» en el header y el mismo enlace en el banner del admin. `README.md` documenta el acceso. Validado en navegador con `.env.local` real: `/?demo=1` mostró 15 artículos demo, el flag siguió en `/admin` (login demo con placeholder `admin o tu@correo.com`) y `/?demo=0` volvió al catálogo real vacío. `npm test` 97/97, build + postbuild OK y deploy verificado: el bundle publicado incluye `nys-demo-mode`, `demo=0`, «Salir del demo» y la franja de modo demostración.
 - **Credencial demo simplificada (29/11/2026):** el usuario pidió que el panel demo use usuario `admin` y contraseña `admin`. Cambió el default de `DEMO_PASSWORD` en `useAuth.js` y la variable `VITE_DEMO_ADMIN_PASSWORD` de Vercel (Production y Preview) pasó a valer `admin`; se actualizaron README y plan. El login con correo registrado en demo no se toca. Verificado en producción: `/admin?demo=1` con `admin` / `admin` abrió el panel y mostró el pill **DEMO** y la sesión `nys-demo-session`. `npm test` 97/97 y deploy OK.
+- **Casos infantiles en el demo (29/11/2026):** el usuario pidió ejemplos para Niños, Niñas y Bebés en la versión demo. Se agregaron 3 productos a `src/data/demoProducts.js`: `nys-016` «Camperita Peques» (`nino`), `nys-017` «Vestidito Flor» (`nina`) y `nys-018` «Body Algodón Bebé» (`bebe`), con fotos Pexels y guías por categoría. `demoStore.js` los incorpora a catálogos ya guardados en `localStorage` ampliando `NEW_SEED_IDS`. Verificado en navegador con `/?demo=1`: 18 tarjetas en `Todos` y 1 tarjeta en cada chip Niños / Niñas / Bebés; `filterProducts` devuelve un producto por público. `npm test` 97/97, build + postbuild OK.
 
 **Estado: conectado y deployado el 21/11/2026; login admin verificado el 22/11/2026.** El esquema se ejecutó con éxito, el catálogo responde 12 productos desde `rest/v1/products` y Vercel tiene las dos variables en Production, Preview y Development. `.env` dejó de versionarse (commit `64487bd`). El usuario `hernan.diiaz@gmail.com` tiene rol `admin` y ya ingresó a `/admin`.
 

@@ -70,7 +70,7 @@ const SEED_AUDIENCES = new Map(
 );
 
 // Artículos nuevos de la semilla: se agregan sin borrar el stock guardado.
-const NEW_SEED_IDS = ['nys-013', 'nys-014', 'nys-015'];
+const NEW_SEED_IDS = ['nys-013', 'nys-014', 'nys-015', 'nys-016', 'nys-017', 'nys-018'];
 
 function withNewSeedProducts(products) {
   const ids = new Set(products.map((product) => String(product.id)));

@@ -4,7 +4,7 @@ import { isSupabaseConfigured, supabase } from '../lib/supabase.js';
 
 const DEMO_SESSION_KEY = 'nys-demo-session';
 const DEMO_USERS_KEY = 'nys-demo-users';
-export const DEMO_PASSWORD = import.meta.env.VITE_DEMO_ADMIN_PASSWORD || 'nys-demo';
+export const DEMO_PASSWORD = import.meta.env.VITE_DEMO_ADMIN_PASSWORD || 'admin';
 export const DEMO_USERNAME = import.meta.env.VITE_DEMO_ADMIN_USERNAME || 'admin';
 
 // Solo demo: las contraseñas se guardan hasheadas de forma simple para no dejarlas

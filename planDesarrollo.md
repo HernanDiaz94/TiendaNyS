@@ -13,7 +13,7 @@
 
 Tienda de indumentaria urbana "NyS" adaptada para San Fernando del Valle de Catamarca.  
 Estilo básico, familiar y vecinal. Tienda recién comenzada.  
-Modo demo funcional con password `nys-demo` (sin Supabase conectado). También permite registrar administradores con correo (ej. Gmail); se guardan en `localStorage` bajo `nys-demo-users` (contraseñas hasheadas de forma simple, **solo demo**).
+Modo demo funcional con password `admin` (sin Supabase conectado). También permite registrar administradores con correo (ej. Gmail); se guardan en `localStorage` bajo `nys-demo-users` (contraseñas hasheadas de forma simple, **solo demo**).
 
 ### Stack Tecnológico
 - **Frontend:** React 18 + Vite 6
@@ -43,7 +43,7 @@ Modo demo funcional con password `nys-demo` (sin Supabase conectado). También p
 - [x] Tema claro/oscuro con botón en tienda, login y panel; se guarda en `localStorage` (`nys-theme`) y se aplica antes del render
 
 ### Admin Panel
-- [x] Login con usuario `admin` / clave `nys-demo` o con correo registrado
+- [x] Login con usuario `admin` / clave `admin` o con correo registrado
 - [x] Registro de administradores con correo (Gmail u otro) en modo demo (pestaña "Registrar admin")
 - [x] Aviso de modo demostración removido del login (pedido del usuario)
 - [x] Gestión de productos (CRUD)
@@ -256,7 +256,7 @@ VITE_INSTAGRAM_HANDLE=nys_indumentaria_25
 |----------|-------|
 | `VITE_WHATSAPP_NUMBER` | `5493834198148` |
 | `VITE_INSTAGRAM_HANDLE` | `nys_indumentaria_25` |
-| `VITE_DEMO_ADMIN_PASSWORD` | `nys-demo` |
+| `VITE_DEMO_ADMIN_PASSWORD` | `admin` |
 | `VITE_SUPABASE_URL` | `https://asqfokknkuciricvbpyn.supabase.co` |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | publishable key (`sb_publishable_...`). También se acepta `VITE_SUPABASE_ANON_KEY` legacy — **nunca** `service_role` |
 
@@ -267,6 +267,7 @@ VITE_INSTAGRAM_HANDLE=nys_indumentaria_25
 La app ya detecta automáticamente Supabase: si `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY` (o la legacy `VITE_SUPABASE_ANON_KEY`) están definidos, deja de usar `localStorage` y pasa a leer/escribir en la base (`isSupabaseConfigured` en `src/lib/supabase.js`). Si se borran las variables, vuelve al modo demo.
 
 - **Demo por URL (29/11/2026):** el usuario pidió poder entrar al modo demo desde la URL pública. `src/lib/demoMode.js` lee `?demo=1` (o `?demo=true`), guarda el flag en `sessionStorage` (`nys-demo-mode`) para que persista al navegar, y `?demo=0` lo limpia. `supabase.js` deriva `isSupabaseConfigured` de `hasSupabaseCredentials && !isDemoMode`, así que **ningún hook ni pantalla usa Supabase mientras el flag está activo**. Se agregó una franja «Modo demostración / Salir del demo» en el header y el mismo enlace en el banner del admin. `README.md` documenta el acceso. Validado en navegador con `.env.local` real: `/?demo=1` mostró 15 artículos demo, el flag siguió en `/admin` (login demo con placeholder `admin o tu@correo.com`) y `/?demo=0` volvió al catálogo real vacío. `npm test` 97/97, build + postbuild OK y deploy verificado: el bundle publicado incluye `nys-demo-mode`, `demo=0`, «Salir del demo» y la franja de modo demostración.
+- **Credencial demo simplificada (29/11/2026):** el usuario pidió que el panel demo use usuario `admin` y contraseña `admin`. Cambió el default de `DEMO_PASSWORD` en `useAuth.js` y la variable `VITE_DEMO_ADMIN_PASSWORD` de Vercel (Production y Preview) pasó a valer `admin`; se actualizaron README y plan. El login con correo registrado en demo no se toca.
 
 **Estado: conectado y deployado el 21/11/2026; login admin verificado el 22/11/2026.** El esquema se ejecutó con éxito, el catálogo responde 12 productos desde `rest/v1/products` y Vercel tiene las dos variables en Production, Preview y Development. `.env` dejó de versionarse (commit `64487bd`). El usuario `hernan.diiaz@gmail.com` tiene rol `admin` y ya ingresó a `/admin`.
 
@@ -286,14 +287,14 @@ La app ya detecta automáticamente Supabase: si `VITE_SUPABASE_URL` y `VITE_SUPA
    VITE_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
    ```
 5. Cargar las mismas dos variables en **Vercel → Settings → Environment Variables** (Production, Preview y Development) y hacer un redeploy (`vercel --prod --name tienda-nys`).
-6. Probar en `/admin`: iniciar sesión con el **correo y contraseña** del usuario creado (en modo Supabase ya no aplica el usuario `admin` / clave `nys-demo`).
+6. Probar en `/admin`: iniciar sesión con el **correo y contraseña** del usuario creado (en modo Supabase ya no aplica el usuario `admin` / clave `admin`).
 7. **Login por nombre de usuario (22/11/2026):** ejecutar una vez `supabase/add-username-login.sql` en el SQL Editor. Agrega `profiles.username`, el RPC `resolve_admin_username` y setea el alias **`hernan`** para `hernan.diiaz@gmail.com`. Después se puede entrar con **`hernan` + la contraseña de Supabase** (o seguir usando el correo). El RPC es `security definer`, solo devuelve el email de perfiles con `role = 'admin'` y se lo concede a `anon`/`authenticated`. El error de usuario inexistente es idéntico al de credenciales inválidas para no revelar aliases. El mismo bloque quedó incorporado a `supabase/schema.sql` para instalaciones nuevas.
 
 > Ejecutado y verificado el 22/11/2026: el RPC responde `hernan` → `hernan.diiaz@gmail.com` (ignora mayúsculas, devuelve `null` para aliases inexistentes) y se confirmó el ingreso a `/admin` con **`hernan` + la contraseña de Supabase**. El login con correo sigue funcionando igual.
 
 > **Segundo administrador (26/11/2026):** se creó `alesainicosami@gmail.com` con alias **`Sami`** (el RPC resuelve `Sami`, `sami` o `SAMI` al mismo correo) y rol `admin` en `public.profiles`. Ingreso verificado por API con alias y con correo: `resolve_admin_username('sami')` → correo, `auth/v1/token` HTTP 200 con token y `profiles` → `role=admin`. La contraseña se guardó como hash bcrypt directamente en Supabase; la clave en texto plano **no** se versionó ni se guardó en el repo. Como el usuario se insertó por SQL en `auth.users`, hubo que completar las columnas token con `''` y crear la fila en `auth.identities`; sin eso GoTrue devolvía `500 Database error querying schema`.
 
-> **Migración `add-audience-and-underwear.sql`:** ejecutada y verificada el 26/11/2026: 15 productos activos (3 hombre / 4 mujer / 8 unisex), 3 con guía `interior`, acentos correctos en nombres y descripciones (`Bombachón`, `Básico`, `algodón`, `cómoda`, `días`) y sin duplicados. Es ASCII-only e idempotente: se corrió dos veces (la segunda con la corrección de acentos) y sigue teniendo 15 filas. Réplica en modo demo: `admin` / `nys-demo`.
+> **Migración `add-audience-and-underwear.sql`:** ejecutada y verificada el 26/11/2026: 15 productos activos (3 hombre / 4 mujer / 8 unisex), 3 con guía `interior`, acentos correctos en nombres y descripciones (`Bombachón`, `Básico`, `algodón`, `cómoda`, `días`) y sin duplicados. Es ASCII-only e idempotente: se corrió dos veces (la segunda con la corrección de acentos) y sigue teniendo 15 filas. Réplica en modo demo: `admin` / `admin`.
 
 > Seguridad: la publishable key (o la anon legacy) es pública y está protegida por RLS. La `service_role` / secret key **nunca** se pone en variables `VITE_*` ni en el frontend.
 
@@ -391,7 +392,7 @@ git checkout hero-valle-chico -- src/components/Hero.jsx
 
 ### 2. Login admin con email en lugar de usuario
 - **Causa:** El sistema usaba email para autenticación
-- **Solución:** Cambiar a nombre de usuario `admin` / clave `nys-demo`. Después se amplió para aceptar **ambos**: usuario o correo registrado (`signIn` usa `identifier` y detecta si contiene `@`).
+- **Solución:** Cambiar a nombre de usuario `admin` / clave `admin`. Después se amplió para aceptar **ambos**: usuario o correo registrado (`signIn` usa `identifier` y detecta si contiene `@`).
 - **Archivos:** `src/admin/AdminLogin.jsx`, `src/hooks/useAuth.js`
 
 ### 6. Fotos viejas en localStorage al cambiar el catálogo
@@ -454,7 +455,7 @@ git checkout hero-valle-chico -- src/components/Hero.jsx
 - [x] **Rentabilidad contable exacta:** pestaña «Rentabilidad» en `/admin` con utilidad por unidad vendida usando lotes FIFO y costo real por lote; muestra ganancia $, % sobre costo (mark-up) y % sobre precio (margen), detalle por pedido y stock valuado. Migración ejecutada el 26/11/2026 en dos pasos (`supabase/add-cost-tracking-step1.sql` y `supabase/add-cost-tracking-step2.sql`), con el bloque completo sincronizado en `supabase/add-cost-tracking.sql` y `supabase/schema.sql`
 
 **Usuarios admin Supabase (completado 22/11/2026; segundo admin 26/11/2026):**
-- [x] Usuario `hernan.diiaz@gmail.com` creado en **Supabase → Authentication → Users** con contraseña, rol `admin` asignado en `public.profiles` y login verificado en `/admin`. Ya no aplican las credenciales demo (`admin` / `nys-demo`) mientras Supabase esté activo.
+- [x] Usuario `hernan.diiaz@gmail.com` creado en **Supabase → Authentication → Users** con contraseña, rol `admin` asignado en `public.profiles` y login verificado en `/admin`. Ya no aplican las credenciales demo (`admin` / `admin`) mientras Supabase esté activo.
 - [x] Usuario `alesainicosami@gmail.com` creado con alias `Sami`, rol `admin` y login verificado con alias y correo. La clave en texto plano no quedó en el repo.
 
 ### Otras mejoras

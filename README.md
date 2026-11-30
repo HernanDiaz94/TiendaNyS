@@ -34,7 +34,7 @@ Se activa automáticamente cuando faltan `VITE_SUPABASE_URL` o `VITE_SUPABASE_AN
 
 - Catálogo inicial en `src/data/demoProducts.js`; los cambios se guardan en `localStorage`.
 - Pedidos y stock también viven en `localStorage`: al confirmar una compra se descuenta stock; al cancelar un pedido desde el panel se devuelve.
-- El panel está en `/admin` y la contraseña por defecto es **`nys-demo`**. Se puede cambiar con `VITE_DEMO_ADMIN_PASSWORD`.
+- El panel está en `/admin` y la contraseña por defecto es **`admin`**. Se puede cambiar con `VITE_DEMO_ADMIN_PASSWORD`.
 - Desde el panel demo se puede restaurar el catálogo de ejemplo.
 - En un deployment con Supabase también se puede activar por URL: agregá **`?demo=1`** a cualquier página (por ejemplo `https://tienda-nys.vercel.app/?demo=1`). El flag se guarda en la sesión del navegador, así que sigue activo al navegar; agregá **`?demo=0`** para volver a la tienda real. También hay un enlace «Salir del demo» en la franja superior y en el panel.
 
@@ -96,7 +96,7 @@ Creá `.env.local` a partir de `.env.example`:
 | `VITE_WHATSAPP_NUMBER` | Recomendada | WhatsApp en formato internacional, solo dígitos (ej. `54911...`). |
 | `VITE_MERCADOPAGO_PAYMENT_URL` | Opcional | Link de pago fijo de Mercado Pago. No genera monto ni acredita pagos automáticamente. |
 | `VITE_INSTAGRAM_HANDLE` | Opcional | Usuario de Instagram sin `@`. Fallback: `nys_indumentaria_25`. |
-| `VITE_DEMO_ADMIN_PASSWORD` | Solo demo | Contraseña del panel demo. Por defecto `nys-demo`. |
+| `VITE_DEMO_ADMIN_PASSWORD` | Solo demo | Contraseña del panel demo. Por defecto `admin`. |
 
 > Las variables `VITE_*` se incluyen en el JavaScript publicado. **Nunca** pongas `service_role`, claves secretas, tokens privados ni contraseñas reales en este proyecto del navegador.
 
